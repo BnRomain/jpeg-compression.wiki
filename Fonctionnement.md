@@ -1,5 +1,3 @@
-# Fonctionnement
-
 Cette page présente de manière simplifiée les différentes étapes utilisées par notre implémentation de la compression JPEG.
 
 ## 1. Préparation de l'image
