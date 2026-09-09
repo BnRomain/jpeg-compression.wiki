@@ -1,6 +1,6 @@
 <html>
 <body>
-<!--StartFragment--><html><head></head><body><h1>Installation et utilisation</h1><h2>📋 Prérequis</h2><p>Pour utiliser le projet, il est nécessaire d'avoir :</p><ul><li><p>Python 3 ;</p></li><li><p>pip ;</p></li><li><p>Git.</p></li></ul><h2>📥 Installation</h2><p>Commencez par récupérer le dépôt :</p><pre><code class="language-bash">git clone https://github.com/BnRomain/jpeg-compression.git
+<h2>📋 Prérequis</h2><p>Pour utiliser le projet, il est nécessaire d'avoir :</p><ul><li><p>Python 3 ;</p></li><li><p>pip ;</p></li><li><p>Git.</p></li></ul><h2>📥 Installation</h2><p>Commencez par récupérer le dépôt :</p><pre><code class="language-bash">git clone https://github.com/BnRomain/jpeg-compression.git
 </code></pre><p>Puis placez-vous dans le dossier :</p><pre><code class="language-bash">cd jpeg-compression
 </code></pre><h2>📦 Installation des dépendances</h2><p>Les dépendances Python sont indiquées dans <code inline="">requirements.txt</code>.</p><p>Elles peuvent être installées avec :</p><pre><code class="language-bash">pip install -r requirements.txt
 </code></pre><p>Pour travailler dans un environnement virtuel, il est également possible d'utiliser :</p><pre><code class="language-bash">python -m venv .venv
