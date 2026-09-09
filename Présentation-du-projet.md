@@ -1,5 +1,3 @@
-# Présentation du projet
-
 ## 📌 Contexte
 
 Ce projet a été réalisé en première année du cycle ingénieur à Polytech Nice Sophia Antipolis, dans le cadre de notre formation.
