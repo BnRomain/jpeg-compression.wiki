@@ -1,0 +1,1 @@
+JPEG Compression · Polytech Nice Sophia Antipolis · 2026 · GitHub
