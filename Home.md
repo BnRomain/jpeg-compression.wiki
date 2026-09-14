@@ -1,66 +1,70 @@
 # JPEG Compression
 
-Bienvenue sur le Wiki du projet **JPEG Compression**.
+Welcome to the wiki of the **JPEG Compression** project.
 
-Ce projet a été réalisé en groupe de **trois étudiants**, lors de notre première année du cycle ingénieur à Polytech Nice Sophia Antipolis, correspondant à un niveau **Bac+3**.
+This project was carried out by a group of **three students** during our first year of the engineering program at Polytech Nice Sophia Antipolis, which corresponds to the third year of higher education (**Bachelor's level**).
 
-L'objectif du projet était d'étudier et d'implémenter les principaux mécanismes utilisés dans la **compression d'images JPEG**, en développant notre propre programme en Python.
+The goal of the project was to study and implement the main mechanisms used in **JPEG image compression**, by developing our own program in Python.
 
-En septembre 2026, le projet a été repris en **C++20** dans le cadre du projet de programmation C++ de MAM4, en binôme avec Karim Zrig. Le dépôt contient donc deux versions du même algorithme :
+In September 2026, the project was rewritten in **C++20** for the MAM4 C++ programming project, together with Karim Zrig. The repository therefore contains two versions of the same algorithm:
 
-| Version | Dossier | Contexte |
+| Version | Folder | Context |
 |---|---|---|
-| Python (application Streamlit) | `python/` | Projet MAM3, groupe de trois |
-| C++20 (ligne de commande) | `cpp/` | Projet C++ MAM4, binôme |
+| Python (Streamlit app) | `python/` | MAM3 project, group of three |
+| C++20 (command line) | `cpp/` | MAM4 C++ project, pair project |
 
-## 🎯 Objectif
+## 🎯 Goal
 
-Le projet permet de compresser puis de décompresser une image en reproduisant plusieurs étapes fondamentales du fonctionnement du JPEG.
+The project compresses and then decompresses an image by reproducing several fundamental steps of how JPEG works.
 
-Le programme met notamment en œuvre :
+The program implements in particular:
 
-* le découpage de l'image en blocs ;
-* la transformation en cosinus discrète (**DCT**) ;
-* la quantification ;
-* la suppression de certaines hautes fréquences ;
-* le stockage des coefficients au format creux **CSR** ;
-* la reconstruction de l'image ;
-* la décompression.
+* splitting the image into blocks;
+* the discrete cosine transform (**DCT**);
+* quantization;
+* the removal of some high frequencies;
+* storing the coefficients in the **CSR** sparse format;
+* rebuilding the image;
+* decompression.
 
 ## 🛠️ Technologies
 
-Version Python :
+Python version:
 
 * **Python**
-* **NumPy** et **SciPy** (matrices CSR)
-* **OpenCV** et **Streamlit**
-* **Pytest**
+* **NumPy** and **SciPy** (CSR matrices)
+* **OpenCV** and **Streamlit**
+* **Pytest** and **Ruff**
 
-Version C++ :
+C++ version:
 
-* **C++20**, **g++** et **make**
-* **stb_image** pour lire et écrire les images
+* **C++20**, **g++** and **make**
+* **stb_image** to read and write images
 
-Pour l'ensemble du dépôt :
+For the whole repository:
 
 * **Git / GitHub**
-* **GitHub Actions**, **Dependabot** et **CodeQL**
+* **GitHub Actions**, **Dependabot** and **CodeQL**
 
-## 📖 Pages du Wiki
+## 📖 Wiki pages
 
-* **[Présentation du projet](Présentation-du-projet)** : contexte, objectifs et technologies.
-* **[Fonctionnement](Fonctionnement)** : explication des différentes étapes de la compression.
-* **[Version C++](Version-C++)** : architecture, notions de C++ utilisées et résultats.
-* **[Installation et utilisation](Installation-et-utilisation)** : installation et lancement des deux versions.
-* **[Tests](Tests)** : présentation des tests automatisés.
-* **[CI/CD & Automatisation](CI-CD-&-Automatisation)** : GitHub Actions, Dependabot, CodeQL et sécurité.
+* **[Project overview](Project-Overview)**: context, goals and technologies.
+* **[How it works](How-It-Works)**: the steps of the compression explained.
+* **[C++ version](C++-Version)**: architecture, C++ concepts used and results.
+* **[Installation and usage](Installation-and-Usage)**: installing and running both versions.
+* **[Testing](Testing)**: the automated tests.
+* **[CI/CD & automation](CI-CD-and-Automation)**: GitHub Actions, Dependabot, CodeQL, security and community standards.
 
-## 👥 Réalisation
+## 👥 Team
 
-Le projet initial a été réalisé en groupe de trois dans le cadre de notre formation.
+The initial project was carried out by a group of three as part of our studies.
 
-Après la réalisation du projet, j'ai également poursuivi son développement sur GitHub afin de découvrir et mettre en pratique différentes fonctionnalités liées à l'automatisation, au CI/CD et à la sécurité logicielle.
+After the project, I kept developing it on GitHub to discover and practice features related to automation, CI/CD and software security.
 
-Cette dernière partie constitue une **première expérience personnelle** dans ce domaine et a été réalisée dans le cadre de ma formation et de ma préparation à la certification **GitHub Foundations**.
+This last part is a **first personal experience** in this field, carried out as part of my studies and my preparation for the **GitHub Foundations** certification.
 
-La version C++ a ensuite été réalisée en binôme avec Karim Zrig pour le projet de programmation C++ de MAM4.
+The C++ version was then developed with Karim Zrig for the MAM4 C++ programming project.
+
+## 🤝 Contributing
+
+Contributions are welcome: see the [contributing guide](https://github.com/BnRomain/jpeg-compression/blob/main/CONTRIBUTING.md). The project is released under the [MIT License](https://github.com/BnRomain/jpeg-compression/blob/main/LICENSE).

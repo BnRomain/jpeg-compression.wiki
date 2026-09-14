@@ -1,12 +1,12 @@
-## Projet
+## Project
 
-* [🏠 Accueil](Home)
-* [📋 Présentation du projet](Présentation-du-projet)
-* [⚙️ Fonctionnement](Fonctionnement)
-* [🧩 Version C++](Version-C++)
-* [🚀 Installation & utilisation](Installation-et-utilisation)
-* [🧪 Tests](Tests)
+* [🏠 Home](Home)
+* [📋 Project overview](Project-Overview)
+* [⚙️ How it works](How-It-Works)
+* [🧩 C++ version](C++-Version)
+* [🚀 Installation & usage](Installation-and-Usage)
+* [🧪 Testing](Testing)
 
-## Développement
+## Development
 
-* [🔄 CI/CD & Automatisation](CI-CD-&-Automatisation)
+* [🔄 CI/CD & automation](CI-CD-and-Automation)
