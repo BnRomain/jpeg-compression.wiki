@@ -8,34 +8,33 @@ Je ne connaissais pas encore réellement l'ensemble de ces outils ni la manière
 
 L'objectif était de comprendre progressivement le fonctionnement de ces outils, puis de les mettre en pratique directement sur le projet.
 
+L'arrivée de la version C++ (septembre 2026) a été l'occasion d'étendre cette chaîne à un second langage.
+
 ---
 
 ## 🔄 Intégration continue avec GitHub Actions
 
 La première étape a été de mettre en place une pipeline d'intégration continue avec **GitHub Actions**.
 
-À chaque `push` sur `main` ou lors d'une **Pull Request**, les tests du projet sont automatiquement exécutés.
+À chaque `push` sur `main` ou lors d'une **Pull Request**, plusieurs workflows sont lancés :
 
-La pipeline :
-
-1. récupère le code du dépôt ;
-2. installe Python ;
-3. installe les dépendances ;
-4. installe Pytest ;
-5. lance les tests.
+| Workflow | Fichier | Rôle |
+| --- | --- | --- |
+| Python tests | `tests.yml` | installe Python et les dépendances, puis lance `pytest` (11 tests) |
+| C++ tests | `cpp-tests.yml` | compile et lance les tests C++ sous sanitizers, puis `make demo` |
+| Dependency review | `dependency-review.yml` | bloque une Pull Request qui ajoute une dépendance vulnérable |
+| CodeQL | configuration par défaut de GitHub | analyse de sécurité du code Python, C++ et des workflows |
 
 ```text
-Push / Pull Request
-        ↓
- GitHub Actions
-        ↓
- Installation
-        ↓
-     Pytest
-        ↓
-   9 tests
-        ↓
-   ✅ / ❌
+      Push / Pull Request
+               ↓
+         GitHub Actions
+     ↙        ↓        ↘
+  Pytest   make test   Dependency review
+     ↘        ↓        ↙
+            CodeQL
+               ↓
+            ✅ / ❌
 ```
 
 Cela permet de vérifier automatiquement que les modifications apportées au projet n'ont pas cassé son fonctionnement.
@@ -48,10 +47,14 @@ J'ai ensuite découvert et configuré **Dependabot** afin d'automatiser la surve
 
 Deux catégories sont surveillées :
 
-* les dépendances Python de `requirements.txt` ;
+* les dépendances Python de `python/requirements.txt` et `python/requirements-dev.txt` ;
 * les GitHub Actions utilisées dans les workflows.
 
-Dependabot vérifie régulièrement les nouvelles versions disponibles et peut créer automatiquement des Pull Requests.
+Les versions des dépendances Python sont **figées** (par exemple `numpy==2.5.3`). C'est ce qui permet à Dependabot de savoir quelle version est utilisée, de proposer les mises à jour et de signaler les versions vulnérables.
+
+La version C++ n'utilise qu'une bibliothèque, **stb**, copiée dans `cpp/third_party/`. Dependabot ne sait pas suivre ce type de fichier : les mises à jour de stb se vérifient à la main, en suivant la procédure décrite dans `cpp/third_party/README.md`.
+
+Dependabot vérifie chaque semaine les nouvelles versions disponibles et peut créer automatiquement des Pull Requests.
 
 ### Regroupement des mises à jour
 
@@ -74,33 +77,35 @@ Dependabot détecte une mise à jour
               ↓
         Pull Request
               ↓
-       Tests automatiques
-              ↓
-          Tests OK
-              ↓
-       Auto-merge activé
-              ↓
-       Merge automatique
+   Workflow dependabot-automerge
+        ↙              ↘
+ Patch / Minor          Major
+       ↓                  ↓
+ Auto-merge activé   Commentaire :
+       ↓             vérification manuelle
+ Tests obligatoires
+       ↓
+ Merge automatique
 ```
 
-L'auto-merge est limité aux mises à jour **patch et minor**.
+L'auto-merge ne fusionne pas immédiatement : GitHub attend que les **vérifications obligatoires** de la branche `main` soient passées (voir ci-dessous). Sans ces règles, la Pull Request pourrait être fusionnée avant la fin des tests.
 
-Les mises à jour majeures restent manuelles afin de conserver un contrôle humain lorsqu'une évolution potentiellement importante est proposée.
+Les mises à jour majeures restent manuelles afin de conserver un contrôle humain lorsqu'une évolution potentiellement importante est proposée : le workflow ajoute un commentaire pour le rappeler.
 
 ---
 
 ## 🛡️ Protection de la branche `main`
 
-Des règles de protection ont également été configurées pour la branche principale.
+Des règles de protection (**ruleset**) sont configurées pour la branche principale.
 
 L'objectif est d'éviter qu'une modification puisse être intégrée sans passer par les vérifications prévues.
 
 Parmi les règles mises en place :
 
 * utilisation des Pull Requests ;
-* vérification obligatoire des tests ;
+* vérification obligatoire des tests : `python`, `cpp` et `dependency-review` ;
 * obligation pour la branche d'être à jour avant le merge ;
-* protection contre certaines modifications directes de la branche.
+* interdiction de supprimer la branche ou de réécrire son historique.
 
 Cela permet d'avoir une chaîne de validation plus fiable avant l'intégration d'une modification.
 
@@ -108,18 +113,31 @@ Cela permet d'avoir une chaîne de validation plus fiable avant l'intégration d
 
 ## 🔐 Code Scanning
 
-J'ai également activé le **Code Scanning** afin d'ajouter une analyse automatique du code.
+J'ai également activé le **Code Scanning** avec **CodeQL** afin d'ajouter une analyse automatique du code.
 
-Cette fonctionnalité permet de rechercher certaines vulnérabilités et mauvaises pratiques directement dans le code source.
+Cette fonctionnalité permet de rechercher certaines vulnérabilités et mauvaises pratiques directement dans le code source. Elle analyse aujourd'hui trois langages : Python, C/C++ et les workflows GitHub Actions.
+
+### Premières alertes sur le code C++
+
+À l'ajout de la version C++, CodeQL a signalé **13 alertes de sévérité haute** du type *Multiplication result converted to larger type*, toutes dans la bibliothèque stb copiée dans le dépôt.
+
+Le problème : certaines tailles de tampons étaient calculées par un produit d'`int` (par exemple largeur × hauteur × 4) avant d'être converties en `size_t`. Pour une image suffisamment grande, le produit peut dépasser la capacité d'un `int` : la taille allouée devient fausse, ce qui peut mener à un dépassement de mémoire.
+
+Les corrections :
+
+* deux premières alertes corrigées par des Pull Requests proposées par Copilot (#5 et #6) ;
+* les onze suivantes corrigées en calculant les tailles en `size_t` avant la multiplication ;
+* en plus, défense en profondeur : seuls les décodeurs PNG, JPEG et BMP sont compilés, et les images sont limitées à 16384 pixels par côté, ce qui rend le débordement impossible même dans les calculs non signalés ;
+* un test vérifie cette limite, et toutes les modifications de stb sont listées dans `cpp/third_party/README.md`.
 
 Elle complète les autres outils :
 
 ```text
-Dependabot
+Dependabot + Dependency review
     ↓
 Sécurité des dépendances
 
-Code Scanning
+Code Scanning (CodeQL)
     ↓
 Sécurité du code
 
@@ -132,7 +150,7 @@ Branch Protection
 Contrôle de l'intégration
 ```
 
-L'objectif est ainsi de ne pas uniquement vérifier que le programme fonctionne, mais également d'améliorer progressivement sa qualité et sa sécurité.
+L'objectif est ainsi de ne pas uniquement vérifier que le programme fonctionne, mais également d'améliorer progressivement sa qualité et sa sécurité. La politique de signalement des vulnérabilités est décrite dans `SECURITY.md`.
 
 ---
 
@@ -159,7 +177,7 @@ Cette expérience m'a permis de découvrir concrètement plusieurs notions que j
 * les Pull Requests automatisées ;
 * l'auto-merge ;
 * la protection d'une branche ;
-* l'analyse automatisée du code ;
+* l'analyse automatisée du code et la correction d'alertes de sécurité ;
 * les premières notions de CI/CD et de DevOps.
 
 ---
@@ -185,9 +203,9 @@ Développer
     ↓
 Créer une Pull Request
     ↓
-Tests automatiques
+Tests automatiques (Python et C++)
     ↓
-Analyse du code
+Analyse du code (CodeQL) et des dépendances
     ↓
 Vérifications GitHub
     ↓

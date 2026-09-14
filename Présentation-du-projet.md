@@ -69,19 +69,37 @@ C'est une des étapes responsables du caractère **avec perte** de la compressio
 
 Plus la quantification est importante, plus la taille des données peut être réduite, mais plus la qualité de l'image reconstruite peut diminuer.
 
+## ⚙️ Évolution : la version C++
+
+À la rentrée de MAM4, le projet de programmation C++ nous a permis de reprendre ce travail dans un autre langage, en binôme avec Karim Zrig.
+
+L'objectif était de réécrire l'ensemble du projet en **C++20**, sans NumPy ni SciPy, en appliquant les notions vues en cours : classes et invariants, RAII, règle de zéro, interfaces virtuelles et compilation séparée.
+
+La version C++ produit les mêmes coefficients que la version Python et s'exécute environ **11 fois plus vite**. Elle ajoute aussi, sous forme d'options, les analyses du rapport : facteur de qualité, autres matrices de quantification, troncature triangulaire et bruit poivre et sel.
+
+Elle est détaillée dans la page [Version C++](Version-C++).
+
 ## 📚 Technologies utilisées
 
 ### Python
 
-Python constitue le langage principal du projet.
+Python constitue le langage de la première version du projet.
 
-### NumPy
+### NumPy et SciPy
 
-NumPy est utilisé pour les calculs matriciels et les différentes opérations numériques nécessaires à l'implémentation de la DCT et de la compression.
+NumPy est utilisé pour les calculs matriciels et les différentes opérations numériques nécessaires à l'implémentation de la DCT et de la compression. SciPy fournit le format de matrice creuse CSR.
+
+### Streamlit
+
+Streamlit permet de proposer une application web interactive pour compresser une image et visualiser le résultat.
+
+### C++20
+
+Le C++ est le langage de la seconde version. Les calculs matriciels et le format CSR y sont écrits à la main, et la lecture des images passe par la bibliothèque **stb_image**.
 
 ### Pytest
 
-Pytest est utilisé pour vérifier automatiquement le fonctionnement des différentes parties du programme.
+Pytest est utilisé pour vérifier automatiquement le fonctionnement des différentes parties du programme Python. La version C++ possède ses propres tests unitaires.
 
 ### GitHub
 

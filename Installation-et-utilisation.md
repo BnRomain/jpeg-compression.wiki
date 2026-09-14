@@ -1,42 +1,152 @@
-<html>
-<body>
-<h2>📋 Prérequis</h2><p>Pour utiliser le projet, il est nécessaire d'avoir :</p><ul><li><p>Python 3 ;</p></li><li><p>pip ;</p></li><li><p>Git.</p></li></ul><h2>📥 Installation</h2><p>Commencez par récupérer le dépôt :</p><pre><code class="language-bash">git clone https://github.com/BnRomain/jpeg-compression.git
-</code></pre><p>Puis placez-vous dans le dossier :</p><pre><code class="language-bash">cd jpeg-compression
-</code></pre><h2>📦 Installation des dépendances</h2><p>Les dépendances Python sont indiquées dans <code inline="">requirements.txt</code>.</p><p>Elles peuvent être installées avec :</p><pre><code class="language-bash">pip install -r requirements.txt
-</code></pre><p>Pour travailler dans un environnement virtuel, il est également possible d'utiliser :</p><pre><code class="language-bash">python -m venv .venv
-</code></pre><p>Puis d'activer l'environnement virtuel.</p><h3>Windows</h3><pre><code class="language-bash">.venv\Scripts\activate
-</code></pre><h3>Linux / macOS</h3><pre><code class="language-bash">source .venv/bin/activate
-</code></pre><h2>▶️ Lancement</h2><p>Le programme principal peut être lancé avec :</p><pre><code class="language-bash">python app.py
-</code></pre><h2>🧪 Lancer les tests</h2><p>Les tests automatisés sont réalisés avec Pytest.</p><p>Pour lancer l'ensemble des tests :</p><pre><code class="language-bash">pytest
-</code></pre><p>Ou avec davantage de détails :</p><pre><code class="language-bash">python -m pytest -v
-</code></pre><p>Le projet contient actuellement <strong>9 tests automatisés</strong>.</p><h2>📁 Organisation du projet</h2><pre><code class="language-text">jpeg-compression/
+## 📋 Prérequis
+
+Pour la version Python :
+
+* Python 3.12 ;
+* pip ;
+* Git.
+
+Pour la version C++ :
+
+* un compilateur `g++` compatible C++20 (GCC 10 ou plus récent) ;
+* `make`.
+
+Sous Windows, [MSYS2](https://www.msys2.org/) fournit `g++` et `mingw32-make` (à utiliser à la place de `make`).
+
+## 📥 Récupérer le dépôt
+
+```bash
+git clone https://github.com/BnRomain/jpeg-compression.git
+cd jpeg-compression
+```
+
+## 🐍 Version Python
+
+### Installation des dépendances
+
+Les dépendances sont indiquées, avec des versions figées, dans `python/requirements.txt`.
+
+Il est conseillé de travailler dans un environnement virtuel :
+
+```bash
+cd python
+python -m venv .venv
+```
+
+Puis d'activer l'environnement virtuel.
+
+Windows :
+
+```bash
+.venv\Scripts\activate
+```
+
+Linux / macOS :
+
+```bash
+source .venv/bin/activate
+```
+
+Et d'installer les dépendances :
+
+```bash
+pip install -r requirements.txt
+```
+
+### Lancement
+
+L'application Streamlit se lance avec :
+
+```bash
+streamlit run app.py
+```
+
+Elle s'ouvre dans le navigateur. Une démo est aussi disponible en ligne : [jpeg-csr-compression.streamlit.app](https://jpeg-csr-compression.streamlit.app/).
+
+### Lancer les tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -v
+```
+
+## ⚙️ Version C++
+
+### Compilation
+
+```bash
+cd cpp
+make          # construit le programme ./jpeg_csr
+make test     # lance les tests unitaires
+make demo     # compresse l'image de test avec plusieurs réglages
+```
+
+### Utilisation
+
+```bash
+./jpeg_csr compress images/astronaut.png --alpha 5 --out resultats/alpha5
+./jpeg_csr decompress resultats/alpha5/astronaut.csr resultats/relue.png
+./jpeg_csr help
+```
+
+La liste des options et l'architecture du programme sont détaillées dans la page [Version C++](Version-C++).
+
+## 📁 Organisation du projet
+
+```text
+jpeg-compression/
 │
-├── app.py
-├── jpeg_compression.py
-├── requirements.txt
+├── python/
+│   ├── app.py
+│   ├── jpeg_compression.py
+│   ├── requirements.txt
+│   ├── requirements-dev.txt
+│   ├── tests/
+│   │   ├── test_compression.py
+│   │   └── test_app.py
+│   └── docs/
+│       ├── Rapport.pdf
+│       └── Presentation.pdf
 │
-├── tests/
-│   └── test_compression.py
+├── cpp/
+│   ├── Makefile
+│   ├── include/
+│   ├── src/
+│   ├── tests/
+│   ├── scripts/
+│   ├── images/
+│   ├── third_party/
+│   └── docs/
 │
 ├── .github/
+│   ├── dependabot.yml
 │   └── workflows/
 │       ├── tests.yml
+│       ├── cpp-tests.yml
+│       ├── dependency-review.yml
 │       └── dependabot-automerge.yml
 │
 ├── .gitignore
 ├── README.md
-├── Présentation.pdf
-└── Rapport.pdf
-</code></pre><p>Les fichiers principaux sont :</p>
-Fichier | Rôle
--- | --
-app.py | Point d'entrée de l'application
-jpeg_compression.py | Implémentation des fonctions de compression et décompression
-tests/test_compression.py | Tests automatisés
-requirements.txt | Dépendances Python
-.github/workflows/tests.yml | Pipeline d'intégration continue
-.github/workflows/dependabot-automerge.yml | Automatisation des mises à jour Dependabot
+└── SECURITY.md
+```
 
-<h2>ℹ️ Remarque</h2><p>Ce projet ayant été réalisé dans un contexte pédagogique, l'objectif est avant tout de comprendre les différentes étapes de la compression et de leur implémentation en Python.</p></body></html><!--EndFragment-->
-</body>
-</html>
+Les fichiers principaux sont :
+
+| Fichier | Rôle |
+| --- | --- |
+| `python/app.py` | Application Streamlit |
+| `python/jpeg_compression.py` | Fonctions de compression et décompression en Python |
+| `python/tests/` | Tests Pytest |
+| `python/requirements.txt` | Dépendances Python (versions figées) |
+| `cpp/src/main.cpp` | Point d'entrée du programme C++ `jpeg_csr` |
+| `cpp/include/`, `cpp/src/` | Modules de la version C++ |
+| `cpp/tests/test_main.cpp` | Tests unitaires C++ |
+| `.github/workflows/tests.yml` | Tests Python automatiques |
+| `.github/workflows/cpp-tests.yml` | Tests C++ automatiques |
+| `.github/workflows/dependency-review.yml` | Contrôle des dépendances ajoutées dans une Pull Request |
+| `.github/workflows/dependabot-automerge.yml` | Automatisation des mises à jour Dependabot |
+
+## ℹ️ Remarque
+
+Ce projet ayant été réalisé dans un contexte pédagogique, l'objectif est avant tout de comprendre les différentes étapes de la compression et leur implémentation, d'abord en Python puis en C++.
