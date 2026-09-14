@@ -20,8 +20,8 @@ On every `push` to `main` and on every **pull request**, several workflows run:
 
 | Workflow | File | Purpose |
 | --- | --- | --- |
-| Python tests | `tests.yml` | installs Python and the dependencies, runs the Ruff linter, then `pytest` (11 tests) |
-| C++ tests | `cpp-tests.yml` | builds and runs the C++ tests under sanitizers, then `make demo` |
+| Python tests | `tests.yml` | installs Python and the dependencies, checks linting and formatting with Ruff, then runs `pytest` (11 tests) with a coverage report |
+| C++ tests | `cpp-tests.yml` | builds and runs the C++ tests under sanitizers, runs `make demo`, then measures line coverage with gcovr |
 | Dependency review | `dependency-review.yml` | blocks a pull request that adds a vulnerable dependency |
 | CodeQL | GitHub default setup | security analysis of the Python code, the C++ code and the workflows |
 
@@ -176,6 +176,18 @@ To make the repository easier to understand and to contribute to, it follows the
 | `.github/CODEOWNERS` | automatic review requests |
 | `CITATION.cff` | citation metadata ("Cite this repository" button) |
 | `.editorconfig`, `ruff.toml` | shared editor and lint settings |
+
+---
+
+## 🏷️ Versioning and releases
+
+The project follows **Semantic Versioning** (`MAJOR.MINOR.PATCH`):
+
+* **MAJOR**: incompatible change (command-line options, `.csr` file format, Python functions);
+* **MINOR**: new backward-compatible feature (a new option or quantization table);
+* **PATCH**: backward-compatible bug fix.
+
+Each version is published as a **GitHub release** with a `vX.Y.Z` tag. The release notes are generated from the merged pull requests and grouped by label (new features, bug fixes, documentation, dependencies), as configured in `.github/release.yml`. Version `v1.0.0` corresponds to the MAM4 C++ project deliverable, with the report and the slides attached.
 
 ---
 

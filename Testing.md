@@ -42,7 +42,12 @@ The expected result looks like:
 11 passed
 ```
 
-Before the tests, the code is checked with **Ruff** (`ruff check python cpp/scripts` from the repository root), which detects errors such as unused imports or undefined names.
+Before the tests, the code is checked with **Ruff** from the repository root:
+
+* `ruff check python cpp/scripts` detects errors such as unused imports or undefined names;
+* `ruff format --check python cpp/scripts` checks that the code follows a consistent, Black-compatible formatting style.
+
+Each test run also measures the **coverage** of the code with `pytest-cov` (configuration in `python/pyproject.toml`). `jpeg_compression.py` is fully covered; the upload part of `app.py` is not, because the Streamlit testing tool cannot simulate a file upload. The CI fails if the total coverage drops below 60 %.
 
 ## ⚙️ Tests of the C++ version
 
@@ -87,8 +92,10 @@ The tests do not only run on our machines.
 
 **GitHub Actions** pipelines run them automatically on every pull request and every push to `main`:
 
-* **Python tests**: installation of the dependencies, Ruff, then `pytest`;
-* **C++ tests**: `make test` under sanitizers, then `make demo`.
+* **Python tests**: installation of the dependencies, Ruff lint and format check, then `pytest` with coverage;
+* **C++ tests**: `make test` under sanitizers, `make demo`, then line coverage with gcovr (the CI fails below 80 %).
+
+The coverage reports of both versions are published in the summary of each workflow run.
 
 This makes sure that a change does not introduce a regression.
 

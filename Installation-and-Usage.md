@@ -70,10 +70,11 @@ pip install -r requirements-dev.txt
 python -m pytest -v
 ```
 
-The Python code is checked with Ruff, from the repository root:
+The tests print a coverage report. The Python code is linted and formatted with Ruff, from the repository root:
 
 ```bash
 ruff check python cpp/scripts
+ruff format python cpp/scripts
 ```
 
 ## ⚙️ C++ version
