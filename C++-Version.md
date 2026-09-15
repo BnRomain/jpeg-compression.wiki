@@ -51,6 +51,24 @@ image file ──load_image──▶ Image ──▶ compress ──▶ Compress
 | `codec` | `compress` and `decompress` functions |
 | `metrics`, `noise` | L2 error, PSNR, salt-and-pepper noise |
 
+## 🧩 How the data is represented in C++
+
+The main goal of the C++ week was to learn the language, so the interesting part of this version is not the algorithm (it is the same as in Python) but how each object of the problem is represented, and why.
+
+| Object | C++ representation | Why |
+|---|---|---|
+| RGB image | `Image`: a single `std::vector<double>` of width × height × 3 values, row by row, index `(row * width + col) * 3 + channel` | one allocation, contiguous memory and a single invariant on the size; `operator()` is overloaded for mutable and `const` images, `at()` checks the bounds |
+| 8 × 8 block, matrix `P` | `Matrix8`: `std::array<double, 64>` | size known at compile time, so no dynamic allocation for the 12,288 blocks of a 512 × 512 image; the free `operator*` writes `P M Pᵀ` like the formula |
+| DCT | `Dct`: `P` and `Pᵀ` computed once, in the constructor | members are initialized in declaration order, so `p_` is declared before `p_transposed_` |
+| Quantization matrix | `QuantizationTable`: a `Matrix8` with the invariant "all divisors ≥ 1" | bounds the quantized coefficients by 1024, hence the `std::int16_t` storage |
+| Sparse channel | `SparseMatrix`: three `std::vector` (int16 values, int32 column indices and row pointers) | same layout and types as `scipy.sparse.csr_matrix`; the arrays read from a file are moved into the object, then the CSR invariant is checked |
+| Compressed image | `CompressedImage`: dimensions, `Q` and a `std::vector` of 3 `SparseMatrix` | composition; the `.csr` file is written with overloaded `write` and `read` functions and fully validated when read back |
+| Truncation shape | `FrequencyMask` interface, implemented by `SquareMask` and `TriangleMask` | `compress` takes a `const FrequencyMask&`: a new shape needs no change to the compression |
+| Command-line settings | `struct Options` with default values, `enum class` choices | no invariant of its own; an `enum class` rejects any value outside the list at compile time |
+| Pixels decoded by stb | `StbPixels`, private to `image_io.cpp` (RAII, copy deleted) | the only raw resource of the program; every other class follows the rule of zero |
+
+What this taught us: in C++ the type carries the information (Python's implicit assumptions become invariants), every copy is visible (`T`, `T&` or `const T&`, copy or move), and object lifetimes structure the code (RAII and the rule of zero remove any manual memory management).
+
 ## 🎓 Course concepts in practice
 
 | Concept | Where it appears |
@@ -96,6 +114,6 @@ The `cpp/scripts/compare_with_python.py` script compresses the same image with b
 
 ## 📄 Documents
 
-* [Summary report (2 pages, French)](https://github.com/BnRomain/jpeg-compression/blob/main/cpp/docs/report-fr.pdf)
-* [Slides (French)](https://github.com/BnRomain/jpeg-compression/blob/main/cpp/docs/slides-fr.pdf)
+* [Report (4 pages, French): design of the code and data representation](https://github.com/BnRomain/jpeg-compression/blob/main/cpp/docs/report-fr.pdf)
+* [Slides for the 10-minute talk (French)](https://github.com/BnRomain/jpeg-compression/blob/main/cpp/docs/slides-fr.pdf)
 * [README of the C++ version](https://github.com/BnRomain/jpeg-compression/blob/main/cpp/README.md)
