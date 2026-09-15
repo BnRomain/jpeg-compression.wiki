@@ -116,4 +116,5 @@ The `cpp/scripts/compare_with_python.py` script compresses the same image with b
 
 * [Report (4 pages, French): design of the code and data representation](https://github.com/BnRomain/jpeg-compression/blob/main/cpp/docs/report-fr.pdf)
 * [Slides for the 10-minute talk (French)](https://github.com/BnRomain/jpeg-compression/blob/main/cpp/docs/slides-fr.pdf)
+* [Talk script, slide by slide with timings (French)](https://github.com/BnRomain/jpeg-compression/blob/main/cpp/docs/talk-script-fr.md)
 * [README of the C++ version](https://github.com/BnRomain/jpeg-compression/blob/main/cpp/README.md)
