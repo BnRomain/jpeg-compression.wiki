@@ -62,13 +62,13 @@ I configured Dependabot to group **patch** and **minor** updates.
 
 This avoids having many separate pull requests when several small updates are available.
 
-**Major** updates are deliberately kept separate and require a manual review, because they can introduce breaking changes.
+**Major** updates are kept separate, so that one that breaks the tests stays open on its own without holding back the others.
 
 ---
 
 ## ⚡ Auto-merge
 
-To go further with automation, I set up a GitHub Actions workflow that automatically enables auto-merge for some Dependabot pull requests.
+To go further with automation, I set up a GitHub Actions workflow that automatically enables auto-merge for every Dependabot pull request.
 
 It works as follows:
 
@@ -78,19 +78,20 @@ Dependabot detects an update
         Pull Request
               ↓
    dependabot-automerge workflow
-        ↙              ↘
- Patch / Minor          Major
-       ↓                  ↓
- Auto-merge enabled   Comment:
-       ↓             manual review
- Required checks
-       ↓
- Automatic merge
+              ↓
+      Auto-merge enabled
+   (patch, minor and major)
+              ↓
+       Required checks
+        ↙           ↘
+     Pass           Fail
+       ↓              ↓
+ Automatic merge   Stays open
 ```
 
 Auto-merge does not merge immediately: GitHub waits until the **required checks** of the `main` branch have passed (see below). Without these rules, the pull request could be merged before the tests finish.
 
-Major updates remain manual to keep human control when a potentially significant change is proposed: the workflow adds a comment as a reminder.
+At first, major updates stayed manual: the workflow only added a comment asking for a review. In practice these pull requests piled up and kept sending review requests, so every update now merges once the tests pass, and the files Dependabot updates have no code owner in `CODEOWNERS`, so its pull requests no longer request a review. The required checks remain the safety net: a major update that breaks the tests is never merged.
 
 ### Lesson learned: a YAML parsing error
 
@@ -110,7 +111,7 @@ The rules include:
 
 * the use of pull requests;
 * required checks: `python`, `cpp` and `dependency-review`;
-* the branch must be up to date before merging;
+* the branch no longer has to be up to date with `main` before merging: Dependabot only rebases its pull requests on a conflict, so one that was merely behind `main` stayed blocked;
 * the branch cannot be deleted and its history cannot be rewritten.
 
 This gives a more reliable validation pipeline before a change is integrated.
@@ -173,7 +174,7 @@ To make the repository easier to understand and to contribute to, it follows the
 | `SECURITY.md` | private vulnerability reporting |
 | `.github/ISSUE_TEMPLATE/` | forms for bug reports and feature requests |
 | `.github/pull_request_template.md` | checklist for every pull request |
-| `.github/CODEOWNERS` | automatic review requests |
+| `.github/CODEOWNERS` | automatic review requests, except on the files Dependabot updates |
 | `CITATION.cff` | citation metadata ("Cite this repository" button) |
 | `.editorconfig`, `ruff.toml` | shared editor and lint settings |
 
@@ -262,8 +263,8 @@ Pull request
     ↓
 Tests
     ↓
-Patch / Minor → Auto-merge
-Major → Manual review
+Tests pass → Auto-merge (patch, minor and major)
+Tests fail → Stays open
 ```
 
 This evolution gradually turns a simple student project into a repository that uses modern development practices, while being for me a first hands-on experience of putting them into practice.
